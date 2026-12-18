@@ -42,20 +42,24 @@ export function WaitlistForm({ compact = false, id = "waitlist" }: Props) {
       return
     }
     startTransition(async () => {
-      const result = await submitWaitlist({
-        name,
-        organisation,
-        email,
-        phone,
-        groupType,
-        notes,
-        website,
-      })
-      if (result.ok) {
-        setIsSubmitted(true)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-      } else {
-        toast.error(result.error)
+      try {
+        const result = await submitWaitlist({
+          name,
+          organisation,
+          email,
+          phone,
+          groupType,
+          notes,
+          website,
+        })
+        if (result?.ok) {
+          setIsSubmitted(true)
+          window.scrollTo({ top: 0, behavior: "smooth" })
+        } else {
+          toast.error(result?.error ?? "We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au.")
+        }
+      } catch {
+        toast.error("We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au.")
       }
     })
   }

@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 import { enquiryInbox } from "@/lib/enquiry-inbox"
+import { deliverEmail } from "@/lib/send-resend-email"
 import {
   BOOKING_DURATIONS,
   BOOKING_HEARD_ABOUT,
@@ -189,34 +190,13 @@ export async function submitBooking(raw: BookingFormValues): Promise<BookingResu
     .join("")}</table>
 </body></html>`
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [toEmail],
-        reply_to: d.email,
-        subject: `Fundraiser booking: ${d.organisation} (${d.boxGoal} boxes)`,
-        html: htmlBody,
-        text: textBody,
-      }),
-    })
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: "We could not send your booking right now. Please try again or email us directly.",
-      }
-    }
-  } catch {
-    return {
-      ok: false,
-      error: "We could not send your booking right now. Please try again or email us directly.",
-    }
-  }
-
-  return { ok: true }
+  return deliverEmail({
+    apiKey,
+    from,
+    to: toEmail,
+    replyTo: d.email,
+    subject: `Fundraiser booking: ${d.organisation} (${d.boxGoal} boxes)`,
+    html: htmlBody,
+    text: textBody,
+  })
 }

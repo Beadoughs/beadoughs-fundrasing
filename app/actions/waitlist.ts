@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 import { enquiryInbox } from "@/lib/enquiry-inbox"
+import { deliverEmail } from "@/lib/send-resend-email"
 
 const GROUP_TYPE_LABELS: Record<string, string> = {
   school: "School / P&F",
@@ -107,34 +108,13 @@ export async function submitWaitlist(raw: WaitlistFormValues): Promise<WaitlistR
     .join("")}</table>
 </body></html>`
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [toEmail],
-        reply_to: d.email,
-        subject: `Waitlist: ${d.organisation}`,
-        html: htmlBody,
-        text: textBody,
-      }),
-    })
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: "We could not save your spot right now. Please try again or email us directly.",
-      }
-    }
-  } catch {
-    return {
-      ok: false,
-      error: "We could not save your spot right now. Please try again or email us directly.",
-    }
-  }
-
-  return { ok: true }
+  return deliverEmail({
+    apiKey,
+    from,
+    to: toEmail,
+    replyTo: d.email,
+    subject: `Waitlist: ${d.organisation}`,
+    html: htmlBody,
+    text: textBody,
+  })
 }

@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 import { enquiryInbox } from "@/lib/enquiry-inbox"
+import { deliverEmail } from "@/lib/send-resend-email"
 
 const GROUP_TYPE_LABELS: Record<string, string> = {
   school: "School / P&F",
@@ -137,37 +138,13 @@ export async function submitEnquiry(
 <table style="border-collapse:collapse;max-width:560px;">${htmlRows.join("")}</table>
 </body></html>`
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [toEmail],
-        reply_to: d.email,
-        subject: `Fundraising enquiry: ${d.organisation}`,
-        html: htmlBody,
-        text: textBody,
-      }),
-    })
-
-    if (!res.ok) {
-      return {
-        ok: false,
-        error:
-          "We could not send your enquiry right now. Please try again in a moment or email us directly.",
-      }
-    }
-  } catch {
-    return {
-      ok: false,
-      error:
-        "We could not send your enquiry right now. Please try again in a moment or email us directly.",
-    }
-  }
-
-  return { ok: true }
+  return deliverEmail({
+    apiKey,
+    from,
+    to: toEmail,
+    replyTo: d.email,
+    subject: `Fundraising enquiry: ${d.organisation}`,
+    html: htmlBody,
+    text: textBody,
+  })
 }
