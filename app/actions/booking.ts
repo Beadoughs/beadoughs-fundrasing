@@ -1,6 +1,7 @@
 "use server"
 
 import { z } from "zod"
+import { enquiryInbox } from "@/lib/enquiry-inbox"
 import {
   BOOKING_DURATIONS,
   BOOKING_HEARD_ABOUT,
@@ -145,7 +146,7 @@ export async function submitBooking(raw: BookingFormValues): Promise<BookingResu
       error: "Bookings are not available right now. Please email us directly.",
     }
   }
-  const toEmail = process.env.ENQUIRY_TO_EMAIL?.trim() || "Sunny@sunnysdonuts.com.au"
+  const toEmail = enquiryInbox()
 
   const orgAddress = formatAddress(d.organisationAddress)
   const deliveryAddress =

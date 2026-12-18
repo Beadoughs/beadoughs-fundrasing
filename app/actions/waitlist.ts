@@ -1,6 +1,7 @@
 "use server"
 
 import { z } from "zod"
+import { enquiryInbox } from "@/lib/enquiry-inbox"
 
 const GROUP_TYPE_LABELS: Record<string, string> = {
   school: "School / P&F",
@@ -76,7 +77,7 @@ export async function submitWaitlist(raw: WaitlistFormValues): Promise<WaitlistR
     }
   }
 
-  const toEmail = process.env.ENQUIRY_TO_EMAIL?.trim() || "Sunny@sunnysdonuts.com.au"
+  const toEmail = enquiryInbox()
   const groupLabel = GROUP_TYPE_LABELS[d.groupType] ?? d.groupType
   const phone = d.phone.trim() || undefined
   const notes = d.notes.trim() || undefined

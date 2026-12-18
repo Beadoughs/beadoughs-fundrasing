@@ -1,6 +1,7 @@
 "use server"
 
 import { z } from "zod"
+import { enquiryInbox } from "@/lib/enquiry-inbox"
 
 const GROUP_TYPE_LABELS: Record<string, string> = {
   school: "School / P&F",
@@ -83,8 +84,7 @@ export async function submitEnquiry(
     }
   }
 
-  const toEmail =
-    process.env.ENQUIRY_TO_EMAIL?.trim() || "Sunny@sunnysdonuts.com.au"
+  const toEmail = enquiryInbox()
 
   const d = parsed.data
   const phone = normalizeOptional(d.phone)
