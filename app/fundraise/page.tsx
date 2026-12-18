@@ -3,7 +3,6 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { HowItWorksSection } from "@/components/how-it-works-section"
 import { WeHandleEverythingSection } from "@/components/we-handle-everything-section"
-import { ProductsProfitsSection } from "@/components/products-profits-section"
 import { ProudlySupportingSection } from "@/components/proudly-supporting-section"
 import { WaitlistForm } from "@/components/waitlist-form"
 import { FAQSection } from "@/components/faq-section"
@@ -58,7 +57,6 @@ export default function FundraisePage() {
       </section>
       <HowItWorksSection />
       <WeHandleEverythingSection />
-      <ProductsProfitsSection />
       <ProudlySupportingSection />
       <section className="relative scroll-mt-28 overflow-hidden bg-secondary/20 py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
