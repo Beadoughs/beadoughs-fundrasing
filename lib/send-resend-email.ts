@@ -44,8 +44,9 @@ async function postEmail(input: SendInput): Promise<PostResult> {
     message = ""
   }
 
-  const testingLimit = /only send testing emails|verify a domain/i.test(message)
-  return { ok: false, error: FAILED, retryWithVerifiedFrom: testingLimit }
+  const testingLimit = /only send testing emails|verify a domain|not verified/i.test(message)
+  const detail = message ? ` ${message}` : ""
+  return { ok: false, error: `${FAILED}${detail}`, retryWithVerifiedFrom: testingLimit }
 }
 
 /** Send via Resend. If the account is still on the test sender, retry from the verified Beadoughs address. */

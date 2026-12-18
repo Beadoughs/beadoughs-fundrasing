@@ -34,6 +34,7 @@ export function WaitlistForm({ compact = false, id = "waitlist" }: Props) {
   const [groupType, setGroupType] = useState<string | undefined>(undefined)
   const [notes, setNotes] = useState("")
   const [website, setWebsite] = useState("")
+  const [formError, setFormError] = useState<string | null>(null)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,6 +42,7 @@ export function WaitlistForm({ compact = false, id = "waitlist" }: Props) {
       toast.error("Please select a type of group.")
       return
     }
+    setFormError(null)
     startTransition(async () => {
       try {
         const result = await submitWaitlist({
@@ -56,10 +58,14 @@ export function WaitlistForm({ compact = false, id = "waitlist" }: Props) {
           setIsSubmitted(true)
           window.scrollTo({ top: 0, behavior: "smooth" })
         } else {
-          toast.error(result?.error ?? "We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au.")
+          const message = result?.error ?? "We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au."
+          setFormError(message)
+          toast.error(message)
         }
       } catch {
-        toast.error("We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au.")
+        const message = "We could not save your spot right now. Please email Sunny@sunnysdonuts.com.au."
+        setFormError(message)
+        toast.error(message)
       }
     })
   }
@@ -221,6 +227,12 @@ export function WaitlistForm({ compact = false, id = "waitlist" }: Props) {
           <Bell className="mr-2 h-5 w-5" />
           {isPending ? "Joining…" : "Join the waitlist"}
         </Button>
+
+        {formError && (
+          <p className="text-center text-sm text-destructive" role="alert">
+            {formError}
+          </p>
+        )}
 
         <p className="text-center text-xs text-muted-foreground">
           We&apos;ll only use your details to tell you when spots open again.
