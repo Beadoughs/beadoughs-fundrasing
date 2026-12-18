@@ -15,10 +15,7 @@ export default function BookPage() {
       <Header />
       <section className="pt-28 sm:pt-36 pb-16 sm:pb-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center mb-10">
-          <p className="text-sm font-heading font-semibold uppercase tracking-[0.2em] text-[color:var(--brand-yellow)]">
-            Donuts for Charity
-          </p>
-          <h1 className="mt-4 font-heading text-4xl sm:text-5xl font-bold text-primary text-balance">
+          <h1 className="font-heading text-4xl sm:text-5xl font-bold text-primary text-balance">
             We&apos;re full right now
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">

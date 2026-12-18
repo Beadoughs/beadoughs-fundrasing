@@ -19,10 +19,7 @@ export function Footer() {
                 className="h-14 w-auto"
               />
             </div>
-            <p className="mt-4 text-sm font-heading font-semibold text-[color:var(--brand-yellow)]">
-              Donuts for Charity
-            </p>
-            <p className="mt-3 max-w-xs text-sm text-white/70 leading-relaxed">
+            <p className="mt-4 max-w-xs text-sm text-white/70 leading-relaxed">
               Helping groups and workplaces across Australia raise more through easy, high-margin
               donut campaigns.
             </p>

@@ -8,11 +8,11 @@ import { Footer } from "@/components/footer"
 export const revalidate = 30
 
 export const metadata: Metadata = {
-  title: "Sunny's Donuts | Donuts for Charity",
+  title: "Sunny's Donuts",
   description:
     "Sunny's Donuts helps schools, clubs and community groups across Australia raise money with donuts people love. Join the waitlist for the next fundraiser round.",
   openGraph: {
-    title: "Sunny's Donuts | Donuts for Charity",
+    title: "Sunny's Donuts",
     description:
       "Join the waitlist for the next Sunny's Donuts fundraiser round.",
     type: "website",
