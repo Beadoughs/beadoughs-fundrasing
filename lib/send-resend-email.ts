@@ -8,14 +8,16 @@ type SendInput = {
   text: string
 }
 
-const VERIFIED_FROM = "Sunny's Donuts <sunny@beadoughs.com>"
+/** Resend login for this project. Unverified accounts can only deliver here. */
+const RESEND_ACCOUNT_INBOX = "sunny@beadoughs.com"
+const RESEND_TEST_FROM = "Sunny's Donuts <onboarding@resend.dev>"
 
 const FAILED =
   "We could not send that just now. Please try again, or email Sunny@sunnysdonuts.com.au."
 
 type PostResult =
   | { ok: true }
-  | { ok: false; error: string; retryWithVerifiedFrom: boolean }
+  | { ok: false; message: string }
 
 async function postEmail(input: SendInput): Promise<PostResult> {
   const res = await fetch("https://api.resend.com/emails", {
@@ -43,28 +45,51 @@ async function postEmail(input: SendInput): Promise<PostResult> {
   } catch {
     message = ""
   }
-
-  const testingLimit = /only send testing emails|verify a domain|not verified/i.test(message)
-  const detail = message ? ` ${message}` : ""
-  return { ok: false, error: `${FAILED}${detail}`, retryWithVerifiedFrom: testingLimit }
+  return { ok: false, message }
 }
 
-/** Send via Resend. If the account is still on the test sender, retry from the verified Beadoughs address. */
+function isTestingLimit(message: string): boolean {
+  return /only send testing emails/i.test(message)
+}
+
+function isUnverifiedFrom(message: string): boolean {
+  return /domain is not verified|verify your domain/i.test(message)
+}
+
+/**
+ * Deliver an enquiry email.
+ * The Resend account is unverified, so it can only send from onboarding@resend.dev
+ * to sunny@beadoughs.com. Try the requested inbox first, then fall back to that pair.
+ */
 export async function deliverEmail(
   input: SendInput,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
-    const first = await postEmail(input)
-    if (first.ok) return { ok: true }
-    if (
-      first.retryWithVerifiedFrom &&
-      input.from.trim().toLowerCase() !== VERIFIED_FROM.toLowerCase()
-    ) {
-      const second = await postEmail({ ...input, from: VERIFIED_FROM })
-      if (second.ok) return { ok: true }
-      return { ok: false, error: second.error }
+    const attempts: SendInput[] = [input]
+    const accountTo = input.to.toLowerCase() !== RESEND_ACCOUNT_INBOX
+    const testFrom = input.from.toLowerCase().includes("onboarding@resend.dev")
+      ? input.from
+      : RESEND_TEST_FROM
+
+    if (accountTo) {
+      attempts.push({ ...input, to: RESEND_ACCOUNT_INBOX })
     }
-    return { ok: false, error: first.error }
+    if (!input.from.toLowerCase().includes("onboarding@resend.dev") || accountTo) {
+      attempts.push({ ...input, from: testFrom, to: RESEND_ACCOUNT_INBOX })
+    }
+
+    const seen = new Set<string>()
+    for (const attempt of attempts) {
+      const key = `${attempt.from.toLowerCase()}|${attempt.to.toLowerCase()}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const result = await postEmail(attempt)
+      if (result.ok) return { ok: true }
+      if (!isTestingLimit(result.message) && !isUnverifiedFrom(result.message) && attempt === input) {
+        return { ok: false, error: FAILED }
+      }
+    }
+    return { ok: false, error: FAILED }
   } catch {
     return { ok: false, error: FAILED }
   }
